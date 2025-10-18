@@ -5,6 +5,10 @@ import type { PeriodType } from './types';
 const TRIPLET_SIZE = 3;
 
 export const completionFor = async (type: PeriodType, date = new Date()) => {
+  if (typeof window === 'undefined') {
+    return { key: '', done: 0, pct: 0 };
+  }
+  
   const db = getDb();
   const key = getPeriodKey(type, date);
   const items = await db.items
@@ -17,6 +21,10 @@ export const completionFor = async (type: PeriodType, date = new Date()) => {
 };
 
 export const longestPerfectStreak = async (days = 90) => {
+  if (typeof window === 'undefined') {
+    return { best: 0, tail: 0, flags: [] };
+  }
+  
   const db = getDb();
   const keys = getRecentDayKeys(days);
   const flags = await Promise.all(
@@ -47,6 +55,10 @@ export const longestPerfectStreak = async (days = 90) => {
 };
 
 export const recentTimeline = async (days = 30) => {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  
   const db = getDb();
   const keys = getRecentDayKeys(days);
   const rows = await Promise.all(

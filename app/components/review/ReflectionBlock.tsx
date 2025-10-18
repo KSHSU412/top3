@@ -8,11 +8,13 @@ import type { PeriodType } from '@/lib/types';
 type ReflectionPeriod = Extract<PeriodType, 'week' | 'month' | 'quarter'>;
 
 export const ReflectionBlock = ({ type }: { type: ReflectionPeriod }) => {
-  const db = useMemo(() => getDb(), []);
+  const db = useMemo(() => typeof window !== 'undefined' ? getDb() : null, []);
   const [key, setKey] = useState('');
   const [note, setNote] = useState('');
 
   useEffect(() => {
+    if (!db) return;
+    
     let mounted = true;
     const hydrate = async () => {
       const periodKey = getPeriodKey(type, new Date());
@@ -31,7 +33,7 @@ export const ReflectionBlock = ({ type }: { type: ReflectionPeriod }) => {
   }, [db, type]);
 
   const save = async () => {
-    if (!key) {
+    if (!key || !db) {
       return;
     }
     const id = `${type}-${key}`;

@@ -13,7 +13,7 @@ const TILE_ORDER: PeriodType[] = ['day', 'week', 'month', 'quarter'];
 interface CompletionTileProps {
   periodType: PeriodType;
   label: string;
-  db: ReturnType<typeof getDb>;
+  db: ReturnType<typeof getDb> | null;
 }
 
 const CompletionTile = ({ periodType, label, db }: CompletionTileProps) => {
@@ -21,6 +21,8 @@ const CompletionTile = ({ periodType, label, db }: CompletionTileProps) => {
   const [percentage, setPercentage] = useState(0);
 
   useEffect(() => {
+    if (!db) return;
+    
     const update = async () => {
       const key = getPeriodKey(periodType, new Date());
       const items = await db.items
@@ -55,11 +57,13 @@ const CompletionTile = ({ periodType, label, db }: CompletionTileProps) => {
   );
 };
 
-const StreakRow = ({ db }: { db: ReturnType<typeof getDb> }) => {
+const StreakRow = ({ db }: { db: ReturnType<typeof getDb> | null }) => {
   const [streak, setStreak] = useState(0);
   const [cells, setCells] = useState<boolean[]>([]);
 
   useEffect(() => {
+    if (!db) return;
+    
     const evaluate = async () => {
       const keys = getRecentDayKeys(14);
       const results = await Promise.all(
@@ -120,8 +124,8 @@ const StreakRow = ({ db }: { db: ReturnType<typeof getDb> }) => {
   );
 };
 
-export default function StatsPage() {
-  const db = useMemo(() => getDb(), []);
+function StatsPageContent() {
+  const db = useMemo(() => typeof window !== 'undefined' ? getDb() : null, []);
 
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col gap-8 px-6 py-12 sm:px-8">
@@ -149,4 +153,8 @@ export default function StatsPage() {
       <StreakRow db={db} />
     </main>
   );
+}
+
+export default function StatsPage() {
+  return <StatsPageContent />;
 }
